@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shirt, Smartphone, Package, FileText, Eye, Receipt, GraduationCap, FolderOpen, Heart, Lightbulb, BookOpen, Megaphone, Bell, Download, PlusCircle, Clock, CheckCircle, AlertCircle, XCircle, Loader2 } from 'lucide-react';
+import { Shirt, Smartphone, Package, FileText, Eye, Receipt, GraduationCap, FolderOpen, Heart, Lightbulb, BookOpen, Megaphone, Bell, Download, PlusCircle, Clock, CheckCircle, AlertCircle, XCircle, Loader2, ThumbsUp } from 'lucide-react';
 import { useApp } from '../context/AppContextEnhanced';
 import {
   getUniformRequests, requestUniform,
