@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 // Finance Portal - Premium UI Theme
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -195,7 +196,7 @@ function Topbar({ activeTab, query, setQuery }: { activeTab: string; query: stri
     );
 }
 
-function Sidebar({ activeTab, onTabChange, onLogout }: { activeTab: string; onTabChange: (tab: string) => void; onLogout: () => void }) {
+function Sidebar({ activeTab, onTabChange, onLogout, onShowLogs }: { activeTab: string; onTabChange: (tab: string) => void; onLogout: () => void; onShowLogs?: () => void }) {
     const menuItems = [
         { id: 'dashboard', label: 'Dashboard', icon: BarChart },
         { id: 'budget', label: 'Budget Overview', icon: PieChart },
@@ -242,7 +243,16 @@ function Sidebar({ activeTab, onTabChange, onLogout }: { activeTab: string; onTa
                 })}
             </nav>
 
-            <div className="p-4 border-t border-gray-100">
+            <div className="p-4 border-t border-gray-100 space-y-2">
+                {onShowLogs && (
+                    <button
+                        onClick={onShowLogs}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold transition-all border border-gray-200"
+                    >
+                        <Building2 className="w-4 h-4 text-gray-500" />
+                        Portal Access Logs
+                    </button>
+                )}
                 <button 
                     onClick={onLogout} 
                     className="w-full flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-rose-50 hover:text-rose-600 text-gray-600 rounded-xl text-sm font-semibold transition-all border border-gray-200"
@@ -513,7 +523,7 @@ function ApprovalsView({ query }: { query: string }) {
 }
 
 // ============ MAIN PORTAL ============
-export function FinancePortal() {
+export function FinancePortal({ onShowLogs }: { onShowLogs?: () => void }) {
     const [activeTab, setActiveTab] = useState('dashboard');
     const [query, setQuery] = useState('');
 
@@ -541,7 +551,7 @@ export function FinancePortal() {
 
     return (
         <div className="flex h-screen bg-[#F4F7FE] overflow-hidden">
-            <Sidebar activeTab={activeTab} onTabChange={setActiveTab} onLogout={handleLogout} />
+            <Sidebar activeTab={activeTab} onTabChange={setActiveTab} onLogout={handleLogout} onShowLogs={onShowLogs} />
             <div className="flex-1 flex flex-col min-w-0">
                 <Topbar activeTab={activeTab} query={query} setQuery={setQuery} />
                 <main className="flex-1 overflow-y-auto p-8">

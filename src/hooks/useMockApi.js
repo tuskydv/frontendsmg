@@ -9,8 +9,8 @@ export function useMockApi(key, initialData) {
 
   useEffect(() => {
     let active = true
-    async function loadData() {
-      setLoading(true)
+    async function loadData(isSilent = false) {
+      if (!isSilent) setLoading(true)
       try {
         const res = await getDeptStore(key)
         if (active) {
@@ -19,7 +19,10 @@ export function useMockApi(key, initialData) {
             setData(initialData)
             await setDeptStore(key, initialData, key.split(':')[0])
           } else {
-            setData(res)
+            setData(prev => {
+              if (JSON.stringify(prev) === JSON.stringify(res)) return prev
+              return res
+            })
           }
         }
       } catch (err) {
@@ -31,9 +34,15 @@ export function useMockApi(key, initialData) {
         if (active) setLoading(false)
       }
     }
-    loadData()
+    loadData(false)
+
+    const interval = setInterval(() => {
+      loadData(true)
+    }, 5000)
+
     return () => {
       active = false
+      clearInterval(interval)
     }
   }, [key, initialData])
 

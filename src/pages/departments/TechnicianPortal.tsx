@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -172,7 +173,7 @@ const defaultEquipment: Equipment[] = [
     { id: 'WLD-003', name: 'Welding Station D3', type: 'Welding', location: 'Welding Bay D', status: 'operational', lastService: '2024-12-01', nextService: '2025-03-01' }
 ];
 
-export function TechnicianPortal() {
+export function TechnicianPortal({ onShowLogs }: { onShowLogs?: () => void }) {
     const [activeTab, setActiveTab] = useState('dashboard');
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [showNewRequestDialog, setShowNewRequestDialog] = useState(false);
@@ -664,6 +665,15 @@ export function TechnicianPortal() {
                 </nav>
 
                 <div className="p-4 border-t border-gray-200 space-y-2">
+          {onShowLogs && (
+            <button
+              onClick={onShowLogs}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              <Building2 className="w-5 h-5 flex-shrink-0 text-gray-500" />
+              {!sidebarCollapsed && <span className="text-sm font-bold">Portal Access Logs</span>}
+            </button>
+          )}
                     <button
                         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
                         className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"

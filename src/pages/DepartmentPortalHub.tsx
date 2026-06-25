@@ -392,18 +392,18 @@ export function DepartmentPortalHub() {
     return (
       <div className="relative min-h-screen">
         {/* Render specific department portal */}
-        {activeDepartment === 'reception' && <ReceptionPortal />}
-        {activeDepartment === 'hr' && <HRPortal />}
-        {activeDepartment === 'finance' && <FinancePortal />}
-        {activeDepartment === 'time-office' && <TimeOfficePortal />}
-        {activeDepartment === 'canteen' && <CanteenPortal />}
-        {activeDepartment === 'transport' && <TransportPortal />}
-        {activeDepartment === 'sim' && <SimPortal />}
-        {activeDepartment === 'uniform' && <UniformPortal />}
-        {activeDepartment === 'guesthouse' && <GuesthousePortal />}
-        {activeDepartment === 'events' && <EventsPortal />}
-        {activeDepartment === 'assembly' && <AssemblyPortal />}
-        {activeDepartment === 'technician' && <TechnicianPortal />}
+        {activeDepartment === 'reception' && <ReceptionPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'hr' && <HRPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'finance' && <FinancePortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'time-office' && <TimeOfficePortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'canteen' && <CanteenPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'transport' && <TransportPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'sim' && <SimPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'uniform' && <UniformPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'guesthouse' && <GuesthousePortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'events' && <EventsPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'assembly' && <AssemblyPortal onShowLogs={() => setShowLogsDrawer(true)} />}
+        {activeDepartment === 'technician' && <TechnicianPortal onShowLogs={() => setShowLogsDrawer(true)} />}
 
         {/* Placeholder for other portals */}
         {!['reception', 'hr', 'finance', 'time-office', 'canteen', 'transport', 'sim', 'uniform', 'guesthouse', 'events', 'assembly', 'technician'].includes(activeDepartment) && (

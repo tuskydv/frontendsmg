@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 // HR Portal - Complete with premium Dribbble-inspired UX/UI theme
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -195,7 +196,7 @@ function Topbar({ activeTab, query, setQuery }: { activeTab: string; query: stri
     );
 }
 
-function Sidebar({ activeTab, onTabChange, onLogout }: { activeTab: string; onTabChange: (tab: string) => void; onLogout: () => void }) {
+function Sidebar({ activeTab, onTabChange, onLogout, onShowLogs }: { activeTab: string; onTabChange: (tab: string) => void; onLogout: () => void; onShowLogs?: () => void }) {
     const menuItems = [
         { id: 'dashboard', label: 'Home', icon: Users },
         { id: 'users', label: 'Employee Directory', icon: Briefcase },
@@ -263,7 +264,16 @@ function Sidebar({ activeTab, onTabChange, onLogout }: { activeTab: string; onTa
             </nav>
 
             {/* User Account / Logout */}
-            <div className="p-4 border-t border-slate-800">
+            <div className="p-4 border-t border-slate-800 space-y-2">
+                {onShowLogs && (
+                    <button
+                        onClick={onShowLogs}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-semibold transition-all border border-slate-700/50"
+                    >
+                        <Building2 className="w-4 h-4 text-slate-400" />
+                        Portal Access Logs
+                    </button>
+                )}
                 <button 
                     onClick={onLogout} 
                     className="w-full flex items-center justify-center gap-2 py-3 bg-slate-800 hover:bg-rose-950 hover:text-rose-200 text-slate-400 rounded-xl text-sm font-semibold transition-all border border-slate-700/50"
@@ -1248,7 +1258,7 @@ function AnnouncementsView() {
 }
 
 // ============ MAIN PORTAL ============
-export function HRPortal() {
+export function HRPortal({ onShowLogs }: { onShowLogs?: () => void }) {
     const [activeTab, setActiveTab] = useState('dashboard');
     const [query, setQuery] = useState('');
 
@@ -1271,7 +1281,7 @@ export function HRPortal() {
 
     return (
         <div className="flex min-h-screen bg-gray-50/50">
-            <Sidebar activeTab={activeTab} onTabChange={setActiveTab} onLogout={handleLogout} />
+            <Sidebar activeTab={activeTab} onTabChange={setActiveTab} onLogout={handleLogout} onShowLogs={onShowLogs} />
             <div className="flex-1 flex flex-col min-w-0">
                 <Topbar activeTab={activeTab} query={query} setQuery={setQuery} />
                 <main className="flex-1 p-8 overflow-y-auto max-w-7xl w-full mx-auto">

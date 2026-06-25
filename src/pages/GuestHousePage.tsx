@@ -5,11 +5,11 @@ import { getGuestHouseBookings, bookGuestHouse, cancelGuestHouseBooking } from '
 export const GuestHousePage = () => {
   const [selectedDates, setSelectedDates] = useState({ checkIn: '', checkOut: '' });
   const [guests, setGuests] = useState(1);
-  const [bookings, setBookings] = useState<any[]>([]);
+  const [bookings, setBookings] = useState([] as any[]);
   const [isBooking, setIsBooking] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState('');
   const [searched, setSearched] = useState(false);
-  const [showBookingModal, setShowBookingModal] = useState<any>(null);
+  const [showBookingModal, setShowBookingModal] = useState(null as any);
   const [purpose, setPurpose] = useState('');
   const userId = localStorage.getItem('userId');
 
@@ -238,7 +238,9 @@ export const GuestHousePage = () => {
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-bold text-[#1B254B]">₹{booking.pricePerNight || 0}/night</p>
+                <p className="font-bold text-[#1B254B]">
+                  ₹{booking.roomType === 'Suite' ? 1200 : booking.roomType === 'Double' ? 800 : booking.roomType === 'Single' ? 600 : booking.roomType === 'Dormitory' ? 400 : (booking.pricePerNight || 0)}/night
+                </p>
                 <div className="flex flex-col items-end gap-2 mt-1">
                   <span className={`text-xs font-bold px-2 py-1 rounded-lg ${
                     booking.status === 'Approved' || booking.status === 'Confirmed' ? 'bg-green-50 text-[#05CD99]' :

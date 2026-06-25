@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { 
@@ -146,7 +147,7 @@ function useDataStore(key: string, initialData?: any[]) {
     return { data, setData, api, loading };
 }
 
-export function UniformPortal() {
+export function UniformPortal({ onShowLogs }: { onShowLogs?: () => void }) {
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good Morning';
@@ -410,6 +411,15 @@ export function UniformPortal() {
         </nav>
 
         <div className="p-4 border-t border-gray-200 space-y-2">
+          {onShowLogs && (
+            <button
+              onClick={onShowLogs}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              <Building2 className="w-5 h-5 flex-shrink-0 text-gray-500" />
+              {!sidebarCollapsed && <span className="text-sm font-bold">Portal Access Logs</span>}
+            </button>
+          )}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
