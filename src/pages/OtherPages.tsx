@@ -643,7 +643,7 @@ export const ImaginePage = () => {
     if (!title || !description) return alert('Please enter title and description');
     setIsSubmitting(true);
     try {
-      await submitIdea({ user: userId, title, description, category: 'General' });
+      await submitIdea({ user: userId, title, description, category: 'Other' });
       alert('Idea submitted successfully!');
       setTitle(''); setDescription('');
       fetchIdeas();

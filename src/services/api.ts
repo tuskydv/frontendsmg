@@ -207,6 +207,8 @@ export const bookGuestHouse = (data: any) =>
 // TRANSPORT
 // ═══════════════════════════════════════
 export const getTransportRequests = (userId: string) => apiFetch(`/transport/${userId}`);
+export const getAllTransportRequests = () => apiFetch('/transport');
+export const updateTransportRequest = (id: string, data: any) => apiFetch(/transport/, { method: 'PUT', body: JSON.stringify(data) });
 export const cancelTransportRequest = (id: string) =>
     apiFetch(`/transport/${id}`, { method: 'PUT', body: JSON.stringify({ status: 'Cancelled' }) });
 export const requestTransport = (data: any) =>

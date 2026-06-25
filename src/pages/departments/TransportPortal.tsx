@@ -191,6 +191,12 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
   }, []);
 
   const { data: requests, api } = useDataStore('transport:requests', defaultRequests);
+  const [commuteRequests, setCommuteRequests] = useState<any[]>([]);
+  useEffect(() => {
+    getAllTransportRequests().then(data => {
+      if (Array.isArray(data)) setCommuteRequests(data);
+    }).catch(console.error);
+  }, []);
 
   const notifications = [
     { id: 1, message: 'New bus pass request from Rohit Sharma', time: '5 mins ago', type: 'request', read: false },
@@ -225,6 +231,20 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
     setShowParkingDialog(false);
   };
 
+  const handleApproveTripMongoose = async (id: string) => {
+    try {
+      await updateTransportRequest(id, { status: 'Approved' });
+      setCommuteRequests(commuteRequests.map(r => r._id === id ? { ...r, status: 'Approved' } : r));
+      toast.success('Trip request approved');
+    } catch (e) { toast.error('Failed to approve'); }
+  };
+  const handleRejectMongoose = async (id: string) => {
+    try {
+      await updateTransportRequest(id, { status: 'Rejected' });
+      setCommuteRequests(commuteRequests.map(r => r._id === id ? { ...r, status: 'Rejected' } : r));
+      toast.success('Trip request rejected');
+    } catch (e) { toast.error('Failed to reject'); }
+  };
   const handleApproveTrip = () => {
     toast.success('Trip request approved');
     setShowTripDialog(false);
@@ -500,15 +520,15 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                   <h3 className="text-[#1B254B] font-bold text-lg mb-4">Pending Requests</h3>
                   <div className="space-y-3">
                     {requests.filter(r => r.status === 'pending').map((request) => (
-                      <div key={request.id} className="p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all">
+                      <div key={request._id || request.id} className="p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0B4DA2] to-[#042A5B] text-white flex items-center justify-center text-xs font-bold">
-                              {request.employeeName.charAt(0)}
+                              {(request.user?.name || 'Unknown').charAt(0)}
                             </div>
                             <div>
-                              <p className="text-sm font-bold text-[#1B254B]">{request.employeeName}</p>
-                              <p className="text-xs text-gray-500">{request.department} • {request.type.toUpperCase()}</p>
+                              <p className="text-sm font-bold text-[#1B254B]">{(request.user?.name || 'Unknown')}</p>
+                              <p className="text-xs text-gray-500">{(request.user?.department || 'N/A')} • {request.type.toUpperCase()}</p>
                             </div>
                           </div>
                           <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">
@@ -525,7 +545,7 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                             Approve
                           </Button>
                           <Button
-                            onClick={() => handleReject(request.id)}
+                            onClick={() => handleRejectMongoose(request._id)}
                             size="sm"
                             variant="outline"
                             className="border-red-200 text-red-600 hover:bg-red-50"
@@ -582,19 +602,19 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
               </div>
               <div className="space-y-4">
                 {requests.filter(r => r.type === 'bus').map((request) => (
-                  <div key={request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <div key={request._id || request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#0B4DA2] to-[#042A5B] text-white flex items-center justify-center font-bold">
-                          {request.employeeName.charAt(0)}
+                          {(request.user?.name || 'Unknown').charAt(0)}
                         </div>
                         <div>
-                          <h4 className="text-[#1B254B] font-bold">{request.employeeName}</h4>
-                          <p className="text-sm text-gray-500">{request.employeeId} • {request.department}</p>
+                          <h4 className="text-[#1B254B] font-bold">{(request.user?.name || 'Unknown')}</h4>
+                          <p className="text-sm text-gray-500">{(request.user?.empId || 'N/A')} • {(request.user?.department || 'N/A')}</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`${request.status === 'approved' ? 'bg-emerald-50 text-emerald-600' :
-                          request.status === 'rejected' ? 'bg-red-50 text-red-600' :
+                      <Badge variant="outline" className={`${request.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' :
+                          request.status === 'Rejected' ? 'bg-red-50 text-red-600' :
                             'bg-yellow-50 text-yellow-600'
                         }`}>
                         {request.status}
@@ -614,13 +634,13 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                         <p className="text-sm font-bold text-[#1B254B]">{request.details?.shift}</p>
                       </div>
                     </div>
-                    {request.status === 'pending' && (
+                    {request.status === 'Pending' && (
                       <div className="flex gap-2 mt-4">
                         <Button onClick={() => handleApprove(request.id)} className="bg-emerald-600 hover:bg-emerald-700">
                           <CheckCircle className="w-4 h-4 mr-2" />
                           Approve
                         </Button>
-                        <Button onClick={() => handleReject(request.id)} variant="outline" className="border-red-200 text-red-600">
+                        <Button onClick={() => handleRejectMongoose(request._id)} variant="outline" className="border-red-200 text-red-600">
                           <XCircle className="w-4 h-4 mr-2" />
                           Reject
                         </Button>
@@ -643,19 +663,19 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
               </div>
               <div className="space-y-4">
                 {requests.filter(r => r.type === 'parking').map((request) => (
-                  <div key={request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <div key={request._id || request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center font-bold">
-                          {request.employeeName.charAt(0)}
+                          {(request.user?.name || 'Unknown').charAt(0)}
                         </div>
                         <div>
-                          <h4 className="text-[#1B254B] font-bold">{request.employeeName}</h4>
-                          <p className="text-sm text-gray-500">{request.employeeId} • {request.department}</p>
+                          <h4 className="text-[#1B254B] font-bold">{(request.user?.name || 'Unknown')}</h4>
+                          <p className="text-sm text-gray-500">{(request.user?.empId || 'N/A')} • {(request.user?.department || 'N/A')}</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`${request.status === 'approved' ? 'bg-emerald-50 text-emerald-600' :
-                          request.status === 'rejected' ? 'bg-red-50 text-red-600' :
+                      <Badge variant="outline" className={`${request.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' :
+                          request.status === 'Rejected' ? 'bg-red-50 text-red-600' :
                             'bg-yellow-50 text-yellow-600'
                         }`}>
                         {request.status}
@@ -675,13 +695,13 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                         <p className="text-sm font-bold text-[#1B254B]">{request.details?.parkingType}</p>
                       </div>
                     </div>
-                    {request.status === 'pending' && (
+                    {request.status === 'Pending' && (
                       <div className="flex gap-2 mt-4">
                         <Button onClick={() => handleApprove(request.id)} className="bg-emerald-600 hover:bg-emerald-700">
                           <CheckCircle className="w-4 h-4 mr-2" />
                           Approve
                         </Button>
-                        <Button onClick={() => handleReject(request.id)} variant="outline" className="border-red-200 text-red-600">
+                        <Button onClick={() => handleRejectMongoose(request._id)} variant="outline" className="border-red-200 text-red-600">
                           <XCircle className="w-4 h-4 mr-2" />
                           Reject
                         </Button>
@@ -703,20 +723,20 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                 </Button>
               </div>
               <div className="space-y-4">
-                {requests.filter(r => r.type === 'trip').map((request) => (
-                  <div key={request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                {commuteRequests.map((request) => (
+                  <div key={request._id || request.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-white flex items-center justify-center font-bold">
-                          {request.employeeName.charAt(0)}
+                          {(request.user?.name || 'Unknown').charAt(0)}
                         </div>
                         <div>
-                          <h4 className="text-[#1B254B] font-bold">{request.employeeName}</h4>
-                          <p className="text-sm text-gray-500">{request.employeeId} • {request.department}</p>
+                          <h4 className="text-[#1B254B] font-bold">{(request.user?.name || 'Unknown')}</h4>
+                          <p className="text-sm text-gray-500">{(request.user?.empId || 'N/A')} • {(request.user?.department || 'N/A')}</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`${request.status === 'approved' ? 'bg-emerald-50 text-emerald-600' :
-                          request.status === 'rejected' ? 'bg-red-50 text-red-600' :
+                      <Badge variant="outline" className={`${request.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' :
+                          request.status === 'Rejected' ? 'bg-red-50 text-red-600' :
                             'bg-yellow-50 text-yellow-600'
                         }`}>
                         {request.status}
@@ -725,24 +745,24 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
                     <div className="grid grid-cols-3 gap-4 mt-4">
                       <div className="p-3 bg-white rounded-lg">
                         <p className="text-xs text-gray-500">Destination</p>
-                        <p className="text-sm font-bold text-[#1B254B]">{request.details?.destination}</p>
+                        <p className="text-sm font-bold text-[#1B254B]">{request.to}</p>
                       </div>
                       <div className="p-3 bg-white rounded-lg">
                         <p className="text-xs text-gray-500">Purpose</p>
-                        <p className="text-sm font-bold text-[#1B254B]">{request.details?.purpose}</p>
+                        <p className="text-sm font-bold text-[#1B254B]">{request.purpose}</p>
                       </div>
                       <div className="p-3 bg-white rounded-lg">
                         <p className="text-xs text-gray-500">Travel Mode</p>
-                        <p className="text-sm font-bold text-[#1B254B]">{request.details?.travelMode}</p>
+                        <p className="text-sm font-bold text-[#1B254B]">{(request.vehicleType || 'Car')}</p>
                       </div>
                     </div>
-                    {request.status === 'pending' && (
+                    {request.status === 'Pending' && (
                       <div className="flex gap-2 mt-4">
                         <Button onClick={() => handleApprove(request.id)} className="bg-emerald-600 hover:bg-emerald-700">
                           <CheckCircle className="w-4 h-4 mr-2" />
                           Approve
                         </Button>
-                        <Button onClick={() => handleReject(request.id)} variant="outline" className="border-red-200 text-red-600">
+                        <Button onClick={() => handleRejectMongoose(request._id)} variant="outline" className="border-red-200 text-red-600">
                           <XCircle className="w-4 h-4 mr-2" />
                           Reject
                         </Button>
@@ -765,18 +785,18 @@ export function TransportPortal({ onShowLogs }: { onShowLogs?: () => void }) {
               </div>
               <div className="space-y-3">
                 {requests.map((request) => (
-                  <div key={request.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                  <div key={request._id || request.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0B4DA2] to-[#042A5B] text-white flex items-center justify-center text-xs font-bold">
-                        {request.employeeName.charAt(0)}
+                        {(request.user?.name || 'Unknown').charAt(0)}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-[#1B254B]">{request.employeeName}</p>
+                        <p className="text-sm font-bold text-[#1B254B]">{(request.user?.name || 'Unknown')}</p>
                         <p className="text-xs text-gray-500">{request.type.toUpperCase()} • {request.requestDate}</p>
                       </div>
                     </div>
-                    <Badge variant="outline" className={`${request.status === 'approved' ? 'bg-emerald-50 text-emerald-600' :
-                        request.status === 'rejected' ? 'bg-red-50 text-red-600' :
+                    <Badge variant="outline" className={`${request.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' :
+                        request.status === 'Rejected' ? 'bg-red-50 text-red-600' :
                           'bg-yellow-50 text-yellow-600'
                       }`}>
                       {request.status}
