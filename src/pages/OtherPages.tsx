@@ -623,6 +623,32 @@ export const WelfarePage = () => {
   );
 };
 
+export const IdeaBoardPage = () => {
+  const [ideas, setIdeas] = useState<any[]>([]);
+  useEffect(() => {
+    getIdeas().then(data => setIdeas(data)).catch(err => console.error(err));
+  }, []);
+  return (
+    <SimplePage icon={Lightbulb} title="Idea Board" description="Explore all innovative ideas submitted by the SMG community">
+      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {ideas.map((idea) => (
+            <div key={idea._id} className="p-6 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 rounded-xl hover:shadow-md transition-all">
+              <h4 className="font-bold text-[#1B254B] text-lg mb-2">{idea.title}</h4>
+              <p className="text-sm text-gray-700 mb-4">{idea.description}</p>
+              <div className="flex justify-between items-center text-xs text-gray-500 font-medium pt-4 border-t border-indigo-100">
+                <span>By: {idea.user?.name || 'Anonymous'}</span>
+                <span className="bg-white px-3 py-1 rounded-full shadow-sm text-indigo-600 font-bold">{idea.votes || 0} votes</span>
+              </div>
+            </div>
+          ))}
+          {ideas.length === 0 && <p className="text-gray-400 col-span-2 text-center py-8">No ideas yet. Be the first to submit!</p>}
+        </div>
+      </div>
+    </SimplePage>
+  );
+};
+
 export const ImaginePage = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -667,18 +693,14 @@ export const ImaginePage = () => {
         </div>
       </div>
       
-      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-        <h3 className="text-[#1B254B] mb-4">Recent Ideas</h3>
-        <div className="space-y-4">
-          {ideas.map((idea) => (
-            <div key={idea._id} className="p-4 bg-gray-50 rounded-xl">
-              <h4 className="font-bold text-[#1B254B]">{idea.title}</h4>
-              <p className="text-sm text-gray-600 mt-1">{idea.description}</p>
-              <div className="mt-2 text-xs text-gray-400">By: {idea.user?.name || 'Anonymous'} • {idea.votes || 0} votes</div>
-            </div>
-          ))}
-          {ideas.length === 0 && <p className="text-gray-400">No ideas yet. Be the first!</p>}
+      <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-8 shadow-xl text-white flex flex-col md:flex-row items-center justify-between">
+        <div>
+          <h3 className="text-2xl font-bold mb-2">Explore the Idea Board</h3>
+          <p className="text-blue-100 opacity-90">See what your colleagues are innovating and vote on the best ideas.</p>
         </div>
+        <button onClick={() => window.location.hash = '#idea-board'} className="mt-4 md:mt-0 bg-white text-indigo-600 px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-gray-50 transition-all flex items-center gap-2">
+          View All Ideas
+        </button>
       </div>
     </SimplePage>
   );

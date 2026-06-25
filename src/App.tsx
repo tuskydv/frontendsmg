@@ -54,6 +54,7 @@ import {
   DocumentsPage,
   WelfarePage,
   ImaginePage,
+  IdeaBoardPage,
   PoliciesPage,
   AnnouncementsPage
 } from './pages/OtherPages';
@@ -518,6 +519,7 @@ function AppContent({ userRole, activePage, setActivePage, mobileMenuOpen, setMo
       // Personal & Info Pages
       case 'welfare': return <WelfarePage />;
       case 'imagine': return <ImaginePage />;
+      case 'idea-board': return <IdeaBoardPage />;
       case 'policies': return <PoliciesPage />;
       case 'announcements': return <AnnouncementsPage />;
       case 'notifications': return <NotificationsPage />;
