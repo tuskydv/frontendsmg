@@ -261,6 +261,8 @@ export const getPolicies = () => apiFetch('/policies');
 export const getIdeas = () => apiFetch('/ideas');
 export const submitIdea = (data: any) =>
     apiFetch('/ideas', { method: 'POST', body: JSON.stringify(data) });
+export const upvoteIdea = (id: string) =>
+    apiFetch(`/ideas/${id}/upvote`, { method: 'PUT' });
 
 // ═══════════════════════════════════════
 // ATTENDANCE MISS SLIP

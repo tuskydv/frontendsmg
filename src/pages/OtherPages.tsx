@@ -8,7 +8,7 @@ import {
   getGeneralRequests, submitGeneralRequest,
   getPayroll, getTrainings, enrollTraining,
   getDocuments, getWelfarePrograms, enrollWelfare,
-  getIdeas, submitIdea, getPolicies, getAnnouncements,
+  getIdeas, submitIdea, upvoteIdea, getPolicies, getAnnouncements,
   getNotifications, markNotificationRead,
   downloadPDF
 } from '../services/api';
@@ -628,6 +628,15 @@ export const IdeaBoardPage = () => {
   useEffect(() => {
     getIdeas().then(data => setIdeas(data)).catch(err => console.error(err));
   }, []);
+
+  const handleUpvote = async (id: string) => {
+    try {
+      const updated = await upvoteIdea(id);
+      setIdeas(ideas.map(i => i._id === id ? updated : i));
+    } catch (err) {
+      console.error('Failed to upvote', err);
+    }
+  };
   return (
     <SimplePage icon={Lightbulb} title="Idea Board" description="Explore all innovative ideas submitted by the SMG community">
       <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
@@ -638,7 +647,7 @@ export const IdeaBoardPage = () => {
               <p className="text-sm text-gray-700 mb-4">{idea.description}</p>
               <div className="flex justify-between items-center text-xs text-gray-500 font-medium pt-4 border-t border-indigo-100">
                 <span>By: {idea.user?.name || 'Anonymous'}</span>
-                <span className="bg-white px-3 py-1 rounded-full shadow-sm text-indigo-600 font-bold">{idea.votes || 0} votes</span>
+                <button onClick={() => handleUpvote(idea._id)} className="bg-white px-3 py-1 rounded-full shadow-sm text-[#0B4DA2] font-bold flex items-center gap-1 hover:bg-[#0B4DA2] hover:text-white transition-colors"><ThumbsUp size={14} /> {idea.votes || 0}</button>
               </div>
             </div>
           ))}
@@ -693,14 +702,28 @@ export const ImaginePage = () => {
         </div>
       </div>
       
-      <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-8 shadow-xl text-white flex flex-col md:flex-row items-center justify-between">
+      <div className="bg-gradient-to-r from-[#0B4DA2] to-[#042A5B] rounded-2xl p-8 shadow-xl text-white flex flex-col md:flex-row items-center justify-between mb-6">
         <div>
           <h3 className="text-2xl font-bold mb-2">Explore the Idea Board</h3>
           <p className="text-blue-100 opacity-90">See what your colleagues are innovating and vote on the best ideas.</p>
         </div>
-        <button onClick={() => window.location.hash = '#idea-board'} className="mt-4 md:mt-0 bg-white text-indigo-600 px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-gray-50 transition-all flex items-center gap-2">
+        <button onClick={() => window.location.hash = '#idea-board'} className="mt-4 md:mt-0 bg-white text-[#0B4DA2] px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-gray-50 transition-all flex items-center gap-2">
           View All Ideas
         </button>
+      </div>
+
+      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <h3 className="text-[#1B254B] mb-4">Recent Ideas</h3>
+        <div className="space-y-4">
+          {ideas.slice(0, 3).map((idea) => (
+            <div key={idea._id} className="p-4 bg-gray-50 rounded-xl">
+              <h4 className="font-bold text-[#1B254B]">{idea.title}</h4>
+              <p className="text-sm text-gray-600 mt-1">{idea.description}</p>
+              <div className="mt-2 text-xs text-gray-400 flex items-center justify-between"><span>By: {idea.user?.name || 'Anonymous'}</span> <button onClick={() => handleUpvote(idea._id)} className="flex items-center gap-1 text-[#0B4DA2] hover:bg-blue-50 px-2 py-1 rounded-lg transition-colors"><ThumbsUp size={14} /> {idea.votes || 0}</button></div>
+            </div>
+          ))}
+          {ideas.length === 0 && <p className="text-gray-400">No ideas yet. Be the first!</p>}
+        </div>
       </div>
     </SimplePage>
   );
