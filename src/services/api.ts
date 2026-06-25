@@ -433,3 +433,15 @@ export const updateAnnouncement = (id: string | number, data: any) => apiFetch(`
 export const deleteAnnouncement = (id: string | number) => apiFetch(`/announcements/${id}`, { method: 'DELETE' });
 
 export const getAnalytics = () => apiFetch('/analytics');
+
+// ═══════════════════════════════════════
+// DEPARTMENT ACCESS & LOGGING
+// ═══════════════════════════════════════
+export const deptLogin = (emailOrEmpId: string, password: string, department: string) =>
+  apiFetch('/department/login', { method: 'POST', body: JSON.stringify({ emailOrEmpId, password, department }) });
+
+export const deptLogout = (logId: string) =>
+  apiFetch('/department/logout', { method: 'POST', body: JSON.stringify({ logId }) });
+
+export const getDeptLogs = (portal: string) =>
+  apiFetch(`/department/logs/${portal}`);

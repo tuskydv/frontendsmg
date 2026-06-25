@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import {
   Building2,
@@ -20,11 +20,13 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card } from '../components/ui/card';
+import { deptLogin, deptLogout, getDeptLogs } from '../services/api';
 
 // Use text-based logo instead of image (Figma asset not available)
 const SMGLogo = () => (
@@ -201,6 +203,30 @@ export function DepartmentPortalHub() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
 
+  const [currentLogId, setCurrentLogId] = useState<string | null>(null);
+  const [showLogsDrawer, setShowLogsDrawer] = useState(false);
+  const [accessLogs, setAccessLogs] = useState<any[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+
+  const fetchAccessLogs = async () => {
+    if (!activeDepartment) return;
+    try {
+      const logs = await getDeptLogs(activeDepartment);
+      setAccessLogs(logs || []);
+    } catch (err) {
+      console.error('Failed to fetch access logs:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (showLogsDrawer && activeDepartment) {
+      setLoadingLogs(true);
+      fetchAccessLogs().finally(() => setLoadingLogs(false));
+      const interval = setInterval(fetchAccessLogs, 5000); // refresh logs every 5 seconds
+      return () => clearInterval(interval);
+    }
+  }, [showLogsDrawer, activeDepartment]);
+
   const handleDepartmentSelect = (deptId: DepartmentType) => {
     setActiveDepartment(deptId);
     setIsLoggedIn(false);
@@ -209,24 +235,38 @@ export function DepartmentPortalHub() {
     setLoginError('');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (currentLogId) {
+      try {
+        await deptLogout(currentLogId);
+      } catch (err) {
+        console.error('Failed to log logout time:', err);
+      }
+    }
     setActiveDepartment(null);
     setIsLoggedIn(false);
     setLoginId('');
     setLoginPassword('');
     setLoginError('');
+    setCurrentLogId(null);
+    setShowLogsDrawer(false);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const dept = departments.find(d => d.id === activeDepartment);
-    if (!dept) return;
-    // Department credential validation
-    if (loginId.trim() === dept.email && loginPassword === dept.password) {
-      setIsLoggedIn(true);
-      setLoginError('');
-    } else {
-      setLoginError('Invalid User ID or Password');
+    if (!activeDepartment) return;
+    setLoginError('');
+    try {
+      const res = await deptLogin(loginId.trim(), loginPassword, activeDepartment);
+      if (res.success) {
+        setIsLoggedIn(true);
+        setCurrentLogId(res.logId);
+        setLoginError('');
+      } else {
+        setLoginError('Invalid User ID/Email or Password');
+      }
+    } catch (err: any) {
+      setLoginError(err.message || 'Verification failed. Please check ID/Password.');
     }
   };
 
@@ -350,7 +390,7 @@ export function DepartmentPortalHub() {
   // Render department-specific portal after login
   if (activeDepartment && isLoggedIn) {
     return (
-      <div>
+      <div className="relative min-h-screen">
         {/* Render specific department portal */}
         {activeDepartment === 'reception' && <ReceptionPortal />}
         {activeDepartment === 'hr' && <HRPortal />}
@@ -380,6 +420,111 @@ export function DepartmentPortalHub() {
                 <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Floating Access Logs Toggle Button */}
+        <div className="fixed bottom-6 right-6 z-50">
+          <button
+            onClick={() => setShowLogsDrawer(!showLogsDrawer)}
+            className="flex items-center gap-2 bg-gradient-to-r from-[#0B4DA2] to-[#042A5B] hover:from-[#0A3C8A] hover:to-[#031B3A] text-white font-bold px-5 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 border border-white/25 cursor-pointer z-40"
+          >
+            <Building2 className="w-5 h-5 text-blue-300" />
+            <span>Portal Logs</span>
+          </button>
+        </div>
+
+        {/* Slide-over Logs Drawer */}
+        {showLogsDrawer && (
+          <div className="fixed inset-0 z-50 overflow-hidden">
+            {/* Backdrop */}
+            <div 
+              className="absolute inset-0 bg-[#042A5B]/40 backdrop-blur-sm transition-opacity"
+              onClick={() => setShowLogsDrawer(false)}
+            />
+            
+            <div className="fixed inset-y-0 right-0 pl-10 max-w-full flex">
+              <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full border-l border-gray-200">
+                {/* Header */}
+                <div className="px-6 py-5 bg-gradient-to-r from-[#0B4DA2] to-[#042A5B] text-white flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-bold">Portal Access History</h3>
+                    <p className="text-xs text-blue-200 mt-0.5">Active logs for {departments.find(d => d.id === activeDepartment)?.name}</p>
+                  </div>
+                  <button 
+                    onClick={() => setShowLogsDrawer(false)}
+                    className="p-1.5 hover:bg-white/10 rounded-xl transition-colors text-white"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                  {loadingLogs && accessLogs.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0B4DA2] mb-3"></div>
+                      <span className="text-sm font-medium">Fetching access records...</span>
+                    </div>
+                  ) : accessLogs.length === 0 ? (
+                    <div className="text-center py-20 text-gray-400">
+                      <Shield className="w-12 h-12 mx-auto mb-3 opacity-30 text-gray-500" />
+                      <p className="text-sm font-medium">No login logs found for this portal.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {accessLogs.map((log: any) => {
+                        const loginDate = new Date(log.loginTime);
+                        const logoutDate = log.logoutTime ? new Date(log.logoutTime) : null;
+                        
+                        return (
+                          <div 
+                            key={log._id} 
+                            className="p-4 bg-gray-50 rounded-2xl border border-gray-150 flex flex-col hover:bg-gray-100/50 transition-colors"
+                          >
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <h4 className="text-sm font-bold text-gray-900">{log.userName}</h4>
+                                <p className="text-xs text-gray-500 font-semibold">{log.userEmpId}</p>
+                              </div>
+                              {logoutDate ? (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">
+                                  Logged Out
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 flex items-center gap-1 animate-pulse">
+                                  <span className="w-1.5 h-1.5 bg-green-600 rounded-full"></span>
+                                  Active Now
+                                </span>
+                              )}
+                            </div>
+                            
+                            <div className="mt-3 pt-2.5 border-t border-gray-100 flex flex-col gap-1 text-[11px] text-gray-500">
+                              <div className="flex justify-between">
+                                <span className="font-medium">Checked In:</span>
+                                <span className="font-bold text-gray-700">
+                                  {loginDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({loginDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="font-medium">Checked Out:</span>
+                                <span className="font-bold text-gray-700">
+                                  {logoutDate ? (
+                                    `${logoutDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${logoutDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})`
+                                  ) : (
+                                    '--:--'
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}

@@ -1,58 +1,100 @@
 import { useEffect, useMemo, useState } from 'react'
+import { getDeptStore, setDeptStore } from '../services/api'
 
-// Simple mock API with localStorage persistence and async delays
+// Dynmically synchronized department state hook
 export function useMockApi(key, initialData) {
-  const storageKey = `mock:${key}`
-  const [data, setData] = useState(() => {
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? JSON.parse(raw) : initialData
-    } catch {
-      return initialData
-    }
-  })
-  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState(initialData)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(data))
-    } catch {}
-  }, [data, storageKey])
-
-  const delay = (ms = 450) => new Promise(res => setTimeout(res, ms))
+    let active = true
+    async function loadData() {
+      setLoading(true)
+      try {
+        const res = await getDeptStore(key)
+        if (active) {
+          if (!res || res.length === 0) {
+            // Initialize on the backend if no records exist yet
+            setData(initialData)
+            await setDeptStore(key, initialData, key.split(':')[0])
+          } else {
+            setData(res)
+          }
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Failed to fetch department data')
+          setData(initialData)
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadData()
+    return () => {
+      active = false
+    }
+  }, [key, initialData])
 
   const api = useMemo(() => ({
     async refresh() {
       setLoading(true)
       setError(null)
-      await delay(250)
-      setLoading(false)
-      return data
+      try {
+        const res = await getDeptStore(key)
+        setData(res || [])
+        return res
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
     },
     async add(item) {
       setLoading(true)
       setError(null)
-      await delay()
-      setData(prev => [...prev, item])
-      setLoading(false)
-      return item
+      try {
+        const newData = [...data, item]
+        const res = await setDeptStore(key, newData, key.split(':')[0])
+        setData(res || newData)
+        return item
+      } catch (err) {
+        setError(err.message)
+        throw err
+      } finally {
+        setLoading(false)
+      }
     },
     async update(matchFn, updater) {
       setLoading(true)
       setError(null)
-      await delay()
-      setData(prev => prev.map(it => (matchFn(it) ? { ...it, ...updater(it) } : it)))
-      setLoading(false)
+      try {
+        const newData = data.map(it => (matchFn(it) ? { ...it, ...updater(it) } : it))
+        const res = await setDeptStore(key, newData, key.split(':')[0])
+        setData(res || newData)
+      } catch (err) {
+        setError(err.message)
+        throw err
+      } finally {
+        setLoading(false)
+      }
     },
     async remove(matchFn) {
       setLoading(true)
       setError(null)
-      await delay()
-      setData(prev => prev.filter(it => !matchFn(it)))
-      setLoading(false)
+      try {
+        const newData = data.filter(it => !matchFn(it))
+        const res = await setDeptStore(key, newData, key.split(':')[0])
+        setData(res || newData)
+      } catch (err) {
+        setError(err.message)
+        throw err
+      } finally {
+        setLoading(false)
+      }
     },
-  }), [data])
+  }), [data, key])
 
   return { data, setData, api, loading, error }
 }
